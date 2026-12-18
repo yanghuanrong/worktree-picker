@@ -22,4 +22,4 @@ Paseo 的新建 workspace 页面可以选择项目、切换到 worktree 隔离�
 
 - 通过一次只读的 `git for-each-ref` 调用读取项目的分支列表，用于判断分支名是否已被占用。不会有其他数据离开你的电脑。
 - 不写入任何内容。分支名通过 Paseo 的插件 API 交给新建 workspace 页面，worktree 由 Paseo 以和没有插件时完全相同的方式创建。
-- 非 git 项目会禁用该字段。
+- 非 git 项目和本机隔离下会隐藏该字段。
