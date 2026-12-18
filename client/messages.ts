@@ -11,8 +11,6 @@ export const messages = defineTranslations({
         inputPlaceholder: "Branch name",
         /** Screen-reader label. */
         label: "New branch name",
-        /** Tooltip-less hint when the project is not a git repo; the badge is disabled. */
-        notGit: "Not a git repo",
       },
       settings: {
         title: "Worktree Picker",
@@ -25,7 +23,6 @@ export const messages = defineTranslations({
         placeholder: "新分支",
         inputPlaceholder: "分支名称",
         label: "新分支名称",
-        notGit: "不是 git 仓库",
       },
       settings: {
         title: "Worktree Picker",

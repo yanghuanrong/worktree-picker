@@ -16,18 +16,19 @@ export function BranchNameItem(props: PluginNewWorkspaceItemProps & PluginHostPr
   const { t } = useTranslation(messages);
   const listBranches = useRpc(branchesRpc);
 
+  // Same signal the native page uses: the project snapshot's kind, known without running git.
   const project = useProject(
     nw.project ? { kind: "project", id: nw.project.id, hostId: nw.host.id, key: "" } : { kind: "project", id: "", hostId: nw.host.id, key: "" },
-    (p) => p.rootPath,
+    (p) => ({ rootPath: p.rootPath, isGit: p.kind === "git" }),
   );
-  // Read-only. Tells whether this is a git repo, and whether the typed name already exists.
+  const isGit = project?.isGit === true;
+  // Read-only. Only to tell whether the typed name already exists.
   const branches = useQuery({
-    queryKey: ["worktree-picker", "branches", nw.host.id, project],
-    enabled: !!project,
-    queryFn: () => listBranches({ cwd: project! }),
+    queryKey: ["worktree-picker", "branches", nw.host.id, project?.rootPath],
+    enabled: isGit && !!project?.rootPath,
+    queryFn: () => listBranches({ cwd: project!.rootPath }),
     staleTime: 30_000,
   });
-  const isGit = !!project && !branches.error;
 
   // The draft follows the screen's branch when a picker or another plugin changes it.
   const [draft, setDraft] = useState(nw.branch ?? "");
@@ -36,17 +37,19 @@ export function BranchNameItem(props: PluginNewWorkspaceItemProps & PluginHostPr
   const name = draft.trim();
   const taken = name.length > 0 && (branches.data?.branches ?? []).some((b) => b.replace(/^refs\/heads\//, "") === name);
 
+  // Like the native Base badge: not shown when the project cannot make worktrees, and not in local
+  // isolation, where no branch is created and a name would be kept but never used.
+  if (!isGit || nw.isolation !== "worktree") return null;
+
   return (
     <BranchNameField
       theme={props.theme}
       value={draft}
-      disabled={!isGit}
       conflict={taken}
       texts={{
         placeholder: t("branch.placeholder"),
         inputPlaceholder: t("branch.inputPlaceholder"),
         label: t("branch.label"),
-        notGit: t("branch.notGit"),
       }}
       onChange={(text) => {
         setDraft(text);
@@ -57,12 +60,11 @@ export function BranchNameItem(props: PluginNewWorkspaceItemProps & PluginHostPr
 }
 
 /** A badge in the native meta row that turns into an inline input on press. */
-function BranchNameField({ theme, value, disabled, conflict, texts, onChange }: {
+function BranchNameField({ theme, value, conflict, texts, onChange }: {
   theme: PluginHostProps["theme"];
   value: string;
-  disabled: boolean;
   conflict: boolean;
-  texts: { placeholder: string; inputPlaceholder: string; label: string; notGit: string };
+  texts: { placeholder: string; inputPlaceholder: string; label: string };
   onChange(text: string): void;
 }) {
   const c = theme.colors;
@@ -72,7 +74,6 @@ function BranchNameField({ theme, value, disabled, conflict, texts, onChange }: 
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={texts.label}
-      disabled={disabled}
       onPress={() => setOpen(true)}
       style={(state: PressableStateCallbackType & { hovered?: boolean }) => ({
         flexDirection: "row",
@@ -85,7 +86,6 @@ function BranchNameField({ theme, value, disabled, conflict, texts, onChange }: 
         borderRadius: 16,
         gap: 4,
         backgroundColor: open || state.hovered || state.pressed ? c.surface2 : "transparent",
-        opacity: disabled ? 0.6 : 1,
       })}
     >
       <Icon name="GitBranchPlus" size={14} color={conflict ? c.statusDanger : c.foregroundMuted} />
@@ -105,7 +105,7 @@ function BranchNameField({ theme, value, disabled, conflict, texts, onChange }: 
       ) : (
         <>
           <Text style={{ color: conflict ? c.statusDanger : value ? c.foreground : c.foregroundMuted, fontSize }} numberOfLines={1}>
-            {disabled ? texts.notGit : value || texts.placeholder}
+            {value || texts.placeholder}
           </Text>
           <Icon name="ChevronDown" size={13} color={c.foregroundMuted} />
         </>
