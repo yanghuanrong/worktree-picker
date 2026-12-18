@@ -1,0 +1,9 @@
+{
+  "id": "worktree-picker",
+  "name": "Worktree Picker",
+  "description": "Name the branch of a new worktree from Paseo's New workspace page.",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.21.5"
+  }
+}
