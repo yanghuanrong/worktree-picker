@@ -2,7 +2,7 @@
   "id": "worktree-picker",
   "name": "Worktree Picker",
   "description": "Name the branch of a new worktree from Paseo's New workspace page.",
-  "media": [],
+  "media": ["assets/new-workspace.png", "assets/branch-name.png"],
   "requirements": {
     "paseo": ">=0.21.5"
   }
